@@ -1,21 +1,25 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
+from .forms import ProductForm
 from .models import Product
 
+def product_list(request):
+    products = Product.objects.all()
 
-# DELETE PRODUCT
+    return render(request, 'products/product_list.html', {
+        'products': products
+    })
 
-def product_delete(request, id):
 
-    product = get_object_or_404(Product, id=id)
+def product_create(request):
 
     if request.method == 'POST':
+        form = ProductForm(request.POST)
 
-        product.delete()
+        if form.is_valid():
+            form.save()
+            return redirect('product_list')
 
-        return redirect('product_list')
+    else:
+        form = ProductForm()
 
-    return render(
-        request,
-        'products/product_confirm_delete.html',
-        {'product': product}
-    )
+    return render(request, 'products/product_form.html', {'form': form})
